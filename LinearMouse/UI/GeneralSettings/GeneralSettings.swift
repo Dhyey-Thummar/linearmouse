@@ -74,7 +74,17 @@ struct GeneralSettings: View {
                 .modifier(SectionViewModifier())
 
                 Section {
-                    Toggle(isOn: $trackpadMiddleClickEnabled.animation()) {
+                    Toggle(isOn: Binding(
+                        get: { trackpadMiddleClickEnabled },
+                        set: { enabled in
+                            trackpadMiddleClickEnabled = enabled
+                            if enabled {
+                                TrackpadMiddleClickManager.shared.startIfEnabled()
+                            } else {
+                                TrackpadMiddleClickManager.shared.stop()
+                            }
+                        }
+                    ).animation()) {
                         withDescription {
                             Text("Three-finger tap for middle click")
                             Text(
@@ -136,13 +146,6 @@ struct GeneralSettings: View {
                 .frame(minHeight: 22)
             }
             .modifier(FormViewModifier())
-            .onChange(of: trackpadMiddleClickEnabled) { enabled in
-                if enabled {
-                    TrackpadMiddleClickManager.shared.startIfEnabled()
-                } else {
-                    TrackpadMiddleClickManager.shared.stop()
-                }
-            }
         }
     }
 
