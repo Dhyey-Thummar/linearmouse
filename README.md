@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-The mouse and trackpad utility for Mac.
+The mouse and trackpad utility for Mac, with an optional three-finger trackpad tap for middle click.
 </p>
 
 ## Get started

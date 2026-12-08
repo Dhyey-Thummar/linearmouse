@@ -230,6 +230,7 @@ extension AppDelegate {
     }
 
     func start() {
+        TrackpadMiddleClickManager.shared.startIfEnabled()
         DeviceManager.shared.start()
         BatteryDeviceMonitor.shared.enable()
         GlobalEventTap.shared.start()
@@ -239,6 +240,7 @@ extension AppDelegate {
         logitechTeardownPolicy: DeviceManagerLogitechTeardownPolicy = .restore,
         completion: (() -> Void)? = nil
     ) {
+        TrackpadMiddleClickManager.shared.stop()
         BatteryDeviceMonitor.shared.disable()
         GlobalEventTap.shared.stop()
         DeviceManager.shared.stop(

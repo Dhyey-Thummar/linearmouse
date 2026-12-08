@@ -1,0 +1,53 @@
+name: Trackpad middle-click build
+
+on:
+  push:
+    branches:
+      - add-trackpad-middle-click
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Build app
+        run: >-
+          xcodebuild
+          -project LinearMouse.xcodeproj
+          -scheme LinearMouse
+          -configuration Debug
+          -destination 'platform=macOS'
+          -derivedDataPath build/DerivedData
+          CODE_SIGN_IDENTITY=-
+          CODE_SIGNING_REQUIRED=NO
+          build
+
+      - name: Run automated tests
+        run: >-
+          xcodebuild
+          -project LinearMouse.xcodeproj
+          -scheme LinearMouse
+          -configuration Debug
+          -destination 'platform=macOS'
+          -derivedDataPath build/DerivedData
+          CODE_SIGNING_ALLOWED=NO
+          test
+
+      - name: Package app artifact
+        run: >-
+          ditto -c -k --sequesterRsrc --keepParent
+          build/DerivedData/Build/Products/Debug/LinearMouse.app
+          build/LinearMouse-debug.zip
+
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          name: LinearMouse-debug
+          path: build/LinearMouse-debug.zip
+          retention-days: 7

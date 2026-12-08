@@ -10,6 +10,7 @@ struct GeneralSettings: View {
     @Default(.menuBarBatteryDisplayMode) var menuBarBatteryDisplayMode
     @Default(.showInDock) var showInDock
     @Default(.showPointerLocation) var showPointerLocation
+    @Default(.trackpadMiddleClickEnabled) var trackpadMiddleClickEnabled
     @Default(.pointerLocationTriggerModifier) var pointerLocationTriggerModifier
     @Default(.bypassEventsFromOtherApplications) var bypassEventsFromOtherApplications
 
@@ -73,6 +74,18 @@ struct GeneralSettings: View {
                 .modifier(SectionViewModifier())
 
                 Section {
+                    Toggle(isOn: $trackpadMiddleClickEnabled.animation()) {
+                        withDescription {
+                            Text("Three-finger tap for middle click")
+                            Text(
+                                "A short, stationary three-finger tap clicks the middle mouse button. Three-finger swipes remain system gestures."
+                            )
+                        }
+                    }
+                }
+                .modifier(SectionViewModifier())
+
+                Section {
                     Toggle(isOn: $bypassEventsFromOtherApplications) {
                         withDescription {
                             Text("Bypass events from other applications")
@@ -123,6 +136,13 @@ struct GeneralSettings: View {
                 .frame(minHeight: 22)
             }
             .modifier(FormViewModifier())
+            .onChange(of: trackpadMiddleClickEnabled) { enabled in
+                if enabled {
+                    TrackpadMiddleClickManager.shared.startIfEnabled()
+                } else {
+                    TrackpadMiddleClickManager.shared.stop()
+                }
+            }
         }
     }
 

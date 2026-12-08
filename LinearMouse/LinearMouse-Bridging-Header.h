@@ -9,6 +9,7 @@
 #include <IOKit/hidsystem/IOHIDEventSystemClient.h>
 
 #include "Utilities/Process.h"
+#import "TrackpadMiddleClickBridge.h"
 
 CF_IMPLICIT_BRIDGING_ENABLED
 

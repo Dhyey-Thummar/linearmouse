@@ -86,6 +86,7 @@ extension Defaults.Keys {
     static let showInDock = Key<Bool>("showInDock", default: true)
 
     static let showPointerLocation = Key<Bool>("showPointerLocation", default: false)
+    static let trackpadMiddleClickEnabled = Key<Bool>("trackpadMiddleClickEnabled", default: true)
     static let pointerLocationTriggerModifier = Key<PointerLocationTriggerModifier>(
         "pointerLocationTriggerModifier",
         default: .control
