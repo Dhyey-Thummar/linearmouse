@@ -229,6 +229,7 @@ extension AppDelegate {
         }
     }
 
+    @MainActor
     func start() {
         TrackpadMiddleClickManager.shared.startIfEnabled()
         DeviceManager.shared.start()
@@ -236,6 +237,7 @@ extension AppDelegate {
         GlobalEventTap.shared.start()
     }
 
+    @MainActor
     func stop(
         logitechTeardownPolicy: DeviceManagerLogitechTeardownPolicy = .restore,
         completion: (() -> Void)? = nil
