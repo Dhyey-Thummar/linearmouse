@@ -127,6 +127,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate {
+    @MainActor
     func setup() {
         setupConfiguration()
         setupNotifications()
@@ -142,6 +143,7 @@ extension AppDelegate {
         ConfigurationState.shared.startHotReload()
     }
 
+    @MainActor
     func setupNotifications() {
         guard workspaceNotificationObservers.isEmpty else {
             return
@@ -155,9 +157,12 @@ extension AppDelegate {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            os_log("Session inactive", log: Self.log, type: .info)
-            self?.lifecycleAdmission.sessionActive = false
-            self?.reconcileLifecycle()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                os_log("Session inactive", log: Self.log, type: .info)
+                lifecycleAdmission.sessionActive = false
+                reconcileLifecycle()
+            }
         })
 
         workspaceNotificationObservers.append(notificationCenter.addObserver(
@@ -165,11 +170,14 @@ extension AppDelegate {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            os_log("Session active", log: Self.log, type: .info)
-            self?.lifecycleAdmission.sessionActive = true
-            KeyboardSettingsSnapshot.shared.refresh()
-            ModifierActionsTransformer.zoomShortcutResolver.refresh()
-            self?.reconcileLifecycle()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                os_log("Session active", log: Self.log, type: .info)
+                lifecycleAdmission.sessionActive = true
+                KeyboardSettingsSnapshot.shared.refresh()
+                ModifierActionsTransformer.zoomShortcutResolver.refresh()
+                reconcileLifecycle()
+            }
         })
 
         workspaceNotificationObservers.append(notificationCenter.addObserver(
@@ -177,9 +185,12 @@ extension AppDelegate {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            os_log("System will sleep", log: Self.log, type: .info)
-            self?.lifecycleAdmission.sleeping = true
-            self?.reconcileLifecycle()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                os_log("System will sleep", log: Self.log, type: .info)
+                lifecycleAdmission.sleeping = true
+                reconcileLifecycle()
+            }
         })
 
         workspaceNotificationObservers.append(notificationCenter.addObserver(
@@ -187,12 +198,16 @@ extension AppDelegate {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            os_log("System did wake", log: Self.log, type: .info)
-            self?.lifecycleAdmission.sleeping = false
-            self?.reconcileLifecycle()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                os_log("System did wake", log: Self.log, type: .info)
+                lifecycleAdmission.sleeping = false
+                reconcileLifecycle()
+            }
         })
     }
 
+    @MainActor
     func startIfAllowed() {
         guard lifecycleAdmission.allowsStart else {
             return
@@ -201,6 +216,7 @@ extension AppDelegate {
         activateRunningLifecycle()
     }
 
+    @MainActor
     func reconcileLifecycle() {
         guard lifecycleReady else {
             return
@@ -218,14 +234,17 @@ extension AppDelegate {
         }
     }
 
+    @MainActor
     private func activateRunningLifecycle() {
         DeviceManager.shared.resumeFromSleep { [weak self] in
-            guard let self, self.lifecycleAdmission.target == .running else {
-                self?.reconcileLifecycle()
-                return
-            }
+            Task { @MainActor [weak self] in
+                guard let self, lifecycleAdmission.target == .running else {
+                    self?.reconcileLifecycle()
+                    return
+                }
 
-            start()
+                start()
+            }
         }
     }
 
